@@ -59,13 +59,14 @@ return false
 
 export default function Profiles({
 setPage,
+setSelectedProfile,
 currentUser,
 profilePhotos,
 setProfilePhotos,
 galleryPhotos,
 setGalleryPhotos
 }){
-
+  
 const [selected,setSelected] = useState(null)
 
 const [uploadPhoto,setUploadPhoto] = useState(null)
@@ -170,7 +171,10 @@ return(
 <div
 key={member.name}
 className="card"
-onClick={()=>setSelected(member)}
+onClick={()=>{
+setSelectedProfile(member)
+setPage("profileView")
+}}
 >
 
 <img
