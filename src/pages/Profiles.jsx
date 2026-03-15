@@ -7,334 +7,370 @@ import abigail from "../assets/family/abigail.jpg"
 import david from "../assets/family/david.jpg"
 
 const family = [
-  {
-    name: "Daddy",
-    role: "Father",
-    birthday: "24 Feb 1975",
-    photo: daddy,
-    bio: "Leader of the family and builder of our family legacy."
-  },
-  {
-    name: "Mummy",
-    role: "Mother",
-    birthday: "03 Oct 1978",
-    photo: mummy,
-    bio: "Heart of the home bringing love, peace and wisdom."
-  },
-  {
-    name: "Victory",
-    role: "Son",
-    birthday: "18 Jul 2007",
-    photo: victory,
-    bio: "Full of dreams and determination."
-  },
-  {
-    name: "Abigail",
-    role: "Daughter",
-    birthday: "18 Sept 2012",
-    photo: abigail,
-    bio: "Joyful spirit bringing happiness to the family."
-  },
-  {
-    name: "David",
-    role: "Son",
-    birthday: "19 May 2014",
-    photo: david,
-    bio: "Curious and energetic explorer."
-  }
+{
+name:"Daddy",
+role:"Father",
+birthday:"24 Feb 1975",
+photo:daddy,
+bio:"Leader of the family and builder of our family legacy."
+},
+{
+name:"Mummy",
+role:"Mother",
+birthday:"03 Oct 1978",
+photo:mummy,
+bio:"Heart of the home bringing love, peace and wisdom."
+},
+{
+name:"Victory",
+role:"Son",
+birthday:"18 Jul 2007",
+photo:victory,
+bio:"Full of dreams and determination."
+},
+{
+name:"Abigail",
+role:"Daughter",
+birthday:"18 Sept 2012",
+photo:abigail,
+bio:"Joyful spirit bringing happiness to the family."
+},
+{
+name:"David",
+role:"Son",
+birthday:"19 May 2014",
+photo:david,
+bio:"Curious and energetic explorer."
+}
 ]
 
-function canViewPhoto(photo, viewerName) {
-  if (photo.visibility === "everyone") return true
-  if (photo.visibility === "private") return photo.owner === viewerName
-  if (photo.visibility === "selected") {
-    return photo.owner === viewerName || photo.allowedMembers.includes(viewerName)
-  }
-  return false
+function canViewPhoto(photo,viewer){
+
+if(photo.visibility==="everyone") return true
+
+if(photo.visibility==="private")
+return photo.owner===viewer
+
+if(photo.visibility==="selected")
+return photo.owner===viewer || photo.allowedMembers.includes(viewer)
+
+return false
 }
 
 export default function Profiles({
-  setPage,
-  currentUser,
-  profilePhotos,
-  setProfilePhotos,
-  galleryPhotos,
-  setGalleryPhotos
-}) {
-  const [selected, setSelected] = useState(null)
+setPage,
+currentUser,
+profilePhotos,
+setProfilePhotos,
+galleryPhotos,
+setGalleryPhotos
+}){
 
-  const [uploadPhoto, setUploadPhoto] = useState(null)
-  const [visibility, setVisibility] = useState("everyone")
-  const [allowedMembers, setAllowedMembers] = useState([])
+const [selected,setSelected] = useState(null)
 
-  const profileInputRef = useRef(null)
+const [uploadPhoto,setUploadPhoto] = useState(null)
+const [visibility,setVisibility] = useState("everyone")
+const [allowedMembers,setAllowedMembers] = useState([])
 
-  function handleProfilePhotoChange(e) {
-    if (!selected) return
-    const file = e.target.files?.[0]
-    if (!file) return
+const profileInputRef = useRef(null)
 
-    const imageUrl = URL.createObjectURL(file)
 
-    setProfilePhotos((prev) => ({
-      ...prev,
-      [selected.name]: imageUrl
-    }))
-  }
+function changeProfilePhoto(e){
 
-  function handleGalleryPhotoChange(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+if(!selected) return
 
-    const imageUrl = URL.createObjectURL(file)
-    setUploadPhoto(imageUrl)
-  }
+const file = e.target.files?.[0]
 
-  function toggleMember(memberName) {
-    setAllowedMembers((prev) =>
-      prev.includes(memberName)
-        ? prev.filter((m) => m !== memberName)
-        : [...prev, memberName]
-    )
-  }
+if(!file) return
 
-  function saveGalleryPhoto() {
-    if (!selected || !uploadPhoto) return
+const url = URL.createObjectURL(file)
 
-    setGalleryPhotos((prev) => [
-      {
-        id: Date.now(),
-        owner: selected.name,
-        src: uploadPhoto,
-        visibility,
-        allowedMembers
-      },
-      ...prev
-    ])
+setProfilePhotos(prev=>({
+...prev,
+[selected.name]:url
+}))
 
-    setUploadPhoto(null)
-    setVisibility("everyone")
-    setAllowedMembers([])
-  }
+}
 
-  const visibleProfilePhotos = selected
-    ? galleryPhotos.filter(
-        (photo) => photo.owner === selected.name && canViewPhoto(photo, currentUser)
-      )
-    : []
 
-  return (
-    <div style={{ padding: 30 }}>
-      <h1>Family Members</h1>
+function uploadGalleryPhoto(e){
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))",
-          gap: 20
-        }}
-      >
-        {family.map((person, index) => (
-          <div
-            key={index}
-            style={{
-              border: "1px solid #ddd",
-              padding: 10,
-              borderRadius: 10,
-              cursor: "pointer",
-              background: "#fff"
-            }}
-            onClick={() => setSelected(person)}
-          >
-            <img
-              src={profilePhotos[person.name] || person.photo}
-              style={{
-                width: "100%",
-                height: "220px",
-                objectFit: "cover",
-                borderRadius: 10
-              }}
-            />
+const file = e.target.files?.[0]
 
-            <h3>{person.name}</h3>
-            <p>{person.role}</p>
-          </div>
-        ))}
-      </div>
+if(!file) return
 
-      {selected && (
-        <div
-          style={{
-            marginTop: 40,
-            padding: 20,
-            border: "2px solid #333",
-            borderRadius: 15,
-            background: "#f9f9f9"
-          }}
-        >
-          <h2>{selected.name}'s Profile</h2>
+const url = URL.createObjectURL(file)
 
-          <input
-            ref={profileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleProfilePhotoChange}
-            style={{ display: "none" }}
-          />
+setUploadPhoto(url)
 
-          <img
-            src={profilePhotos[selected.name] || selected.photo}
-            onClick={() => profileInputRef.current?.click()}
-            title="Click to change profile picture"
-            style={{
-              width: 200,
-              height: 200,
-              objectFit: "cover",
-              borderRadius: 15,
-              marginBottom: 10,
-              cursor: "pointer",
-              border: "3px solid #ddd"
-            }}
-          />
+}
 
-          <p><strong>Role:</strong> {selected.role}</p>
-          <p><strong>Birthday:</strong> {selected.birthday}</p>
-          <p>{selected.bio}</p>
 
-          <h3>Upload Photos</h3>
+function toggleMember(member){
 
-          <input type="file" accept="image/*" onChange={handleGalleryPhotoChange} />
+setAllowedMembers(prev =>
 
-          {uploadPhoto && (
-            <div style={{ marginTop: 15 }}>
-              <img
-                src={uploadPhoto}
-                style={{
-                  width: 200,
-                  height: 200,
-                  objectFit: "cover",
-                  borderRadius: 12
-                }}
-              />
+prev.includes(member)
+? prev.filter(m => m !== member)
+: [...prev,member]
 
-              <div style={{ marginTop: 15 }}>
-                <h4>Photo Visibility</h4>
+)
 
-                <select
-                  value={visibility}
-                  onChange={(e) => setVisibility(e.target.value)}
-                >
-                  <option value="everyone">Everyone</option>
-                  <option value="selected">Selected Members</option>
-                  <option value="private">Only Me</option>
-                </select>
-              </div>
+}
 
-              {visibility === "selected" && (
-                <div style={{ marginTop: 15 }}>
-                  <h4>Select Members</h4>
 
-                  {family
-                    .filter((member) => member.name !== selected.name)
-                    .map((member, index) => (
-                      <label key={index} style={{ display: "block" }}>
-                        <input
-                          type="checkbox"
-                          checked={allowedMembers.includes(member.name)}
-                          onChange={() => toggleMember(member.name)}
-                        />
-                        {member.name}
-                      </label>
-                    ))}
-                </div>
-              )}
+function saveGalleryPhoto(){
 
-              <button
-                onClick={saveGalleryPhoto}
-                style={{
-                  marginTop: 15,
-                  padding: "8px 14px",
-                  borderRadius: 6,
-                  border: "none",
-                  background: "#2563eb",
-                  color: "#fff",
-                  cursor: "pointer"
-                }}
-              >
-                Save Photo
-              </button>
-            </div>
-          )}
+if(!uploadPhoto || !selected) return
 
-          <h3 style={{ marginTop: 25 }}>Personal Gallery</h3>
+setGalleryPhotos(prev => [
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
-              gap: 15
-            }}
-          >
-            {visibleProfilePhotos.length > 0 ? (
-              visibleProfilePhotos.map((photo) => (
-                <img
-                  key={photo.id}
-                  src={photo.src}
-                  style={{
-                    width: "100%",
-                    height: 150,
-                    objectFit: "cover",
-                    borderRadius: 10
-                  }}
-                />
-              ))
-            ) : (
-              <p>No visible photos yet.</p>
-            )}
-          </div>
+{
+id:Date.now(),
+owner:selected.name,
+src:uploadPhoto,
+visibility,
+allowedMembers
+},
 
-          <h3 style={{ marginTop: 20 }}>Personal Features</h3>
+...prev
 
-          <ul>
-            <li>Create Quiz</li>
-            <li>Personal To-Do List</li>
-            <li>Personal Gallery</li>
+])
 
-            <li>
-              <button
-                onClick={() => setPage("screentime")}
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "6px",
-                  border: "none",
-                  background: "#10b981",
-                  color: "#fff",
-                  cursor: "pointer"
-                }}
-              >
-                Screen Time Guide
-              </button>
-            </li>
+setUploadPhoto(null)
+setVisibility("everyone")
+setAllowedMembers([])
 
-            <li>
-              <button
-                onClick={() => setPage("personalHealth")}
-                style={{
-                  padding: "8px 14px",
-                  marginTop: "8px",
-                  borderRadius: "6px",
-                  border: "none",
-                  background: "#3b82f6",
-                  color: "#fff",
-                  cursor: "pointer"
-                }}
-              >
-                Personal Health (Private)
-              </button>
-            </li>
-          </ul>
-        </div>
-      )}
-    </div>
-  )
+}
+
+
+const visiblePhotos = selected
+
+? galleryPhotos.filter(photo =>
+photo.owner===selected.name &&
+canViewPhoto(photo,currentUser)
+)
+
+: []
+
+
+return(
+
+<div className="container">
+
+<h1>Family Members</h1>
+
+
+{/* FAMILY GRID */}
+
+<div className="family-grid">
+
+{family.map(member =>(
+
+<div
+key={member.name}
+className="card"
+onClick={()=>setSelected(member)}
+>
+
+<img
+src={profilePhotos[member.name] || member.photo}
+className="profile-img"
+/>
+
+<h3>{member.name}</h3>
+<p>{member.role}</p>
+
+</div>
+
+))}
+
+</div>
+
+
+
+{/* PROFILE PAGE */}
+
+{selected && (
+
+<div className="profile-box">
+
+<h2>{selected.name}'s Profile</h2>
+
+
+<input
+type="file"
+ref={profileInputRef}
+accept="image/*"
+style={{display:"none"}}
+onChange={changeProfilePhoto}
+/>
+
+
+<img
+src={profilePhotos[selected.name] || selected.photo}
+className="profile-large"
+onClick={()=>profileInputRef.current.click()}
+title="Click to change profile picture"
+/>
+
+
+<p><b>Role:</b> {selected.role}</p>
+<p><b>Birthday:</b> {selected.birthday}</p>
+
+<p>{selected.bio}</p>
+
+
+
+{/* UPLOAD PHOTO */}
+
+<h3>Upload Photo</h3>
+
+<input
+type="file"
+accept="image/*"
+onChange={uploadGalleryPhoto}
+/>
+
+
+
+{uploadPhoto &&(
+
+<div className="upload-preview">
+
+<img
+src={uploadPhoto}
+className="preview-img"
+/>
+
+
+<h4>Visibility</h4>
+
+<select
+value={visibility}
+onChange={e=>setVisibility(e.target.value)}
+>
+
+<option value="everyone">Everyone</option>
+<option value="selected">Selected Members</option>
+<option value="private">Only Me</option>
+
+</select>
+
+
+
+{visibility==="selected" &&(
+
+<div className="member-select">
+
+<h4>Select Members</h4>
+
+{family
+.filter(m=>m.name!==selected.name)
+.map(member =>(
+
+<label key={member.name}>
+
+<input
+type="checkbox"
+checked={allowedMembers.includes(member.name)}
+onChange={()=>toggleMember(member.name)}
+/>
+
+{member.name}
+
+</label>
+
+))}
+
+</div>
+
+)}
+
+
+
+<button
+className="save-btn"
+onClick={saveGalleryPhoto}
+>
+Save Photo
+</button>
+
+</div>
+
+)}
+
+
+
+{/* PERSONAL GALLERY */}
+
+<h3>Personal Gallery</h3>
+
+<div className="gallery-grid">
+
+{visiblePhotos.length>0
+
+? visiblePhotos.map(photo =>(
+
+<img
+key={photo.id}
+src={photo.src}
+className="gallery-img"
+/>
+
+))
+
+: <p>No visible photos yet.</p>
+
+}
+
+</div>
+
+
+
+{/* FEATURES */}
+
+<h3>Personal Features</h3>
+
+<ul>
+
+<li>Create Quiz</li>
+<li>Personal To-Do List</li>
+
+<li>
+
+<button
+className="green-btn"
+onClick={()=>setPage("screentime")}
+>
+
+Screen Time Guide
+
+</button>
+
+</li>
+
+<li>
+
+<button
+className="blue-btn"
+onClick={()=>setPage("personalHealth")}
+>
+
+Personal Health (Private)
+
+</button>
+
+</li>
+
+</ul>
+
+</div>
+
+)}
+
+</div>
+
+)
+
 }
